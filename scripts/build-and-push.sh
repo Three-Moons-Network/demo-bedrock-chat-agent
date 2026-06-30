@@ -6,13 +6,14 @@
 #   ./scripts/build-and-push.sh
 #
 # Prerequisites:
-#   - AWS CLI configured
+#   - AWS CLI configured with the three-moons profile
 #   - Docker running
+#   - Terraform outputs from three-moons-infra/environments/dev
 #
-# Environment variables:
-#   AWS_PROFILE  — AWS CLI profile (default: "default")
-#   AWS_REGION   — AWS region (default: "us-east-2")
-#   ECR_REPO_URL — full ECR repo URL (required)
+# Environment variables (or set defaults below):
+#   AWS_PROFILE   — AWS CLI profile (default: three-moons)
+#   AWS_REGION    — AWS region (default: us-east-2)
+#   ECR_REPO_URL  — full ECR URL (prompted if not set)
 ###############################################################################
 
 set -euo pipefail
@@ -20,7 +21,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
-AWS_PROFILE="${AWS_PROFILE:-default}"
+AWS_PROFILE="${AWS_PROFILE:-three-moons}"
 AWS_REGION="${AWS_REGION:-us-east-2}"
 
 # ---------------------------------------------------------------------------
@@ -28,8 +29,17 @@ AWS_REGION="${AWS_REGION:-us-east-2}"
 # ---------------------------------------------------------------------------
 
 if [[ -z "${ECR_REPO_URL:-}" ]]; then
-  echo "ERROR: Set ECR_REPO_URL (e.g. 123456789012.dkr.ecr.us-east-2.amazonaws.com/my-chat-app)"
-  exit 1
+  INFRA_DIR="${REPO_ROOT}/../../consulting/three-moons-infra/environments/dev"
+
+  if [[ -d "${INFRA_DIR}" ]]; then
+    echo ">>> Fetching ECR URL from Terraform output..."
+    ECR_REPO_URL=$(cd "${INFRA_DIR}" && terraform output -raw chat_ecr_repository_url 2>/dev/null || true)
+  fi
+
+  if [[ -z "${ECR_REPO_URL}" ]]; then
+    echo "ERROR: Set ECR_REPO_URL or run terraform apply in three-moons-infra/environments/dev first."
+    exit 1
+  fi
 fi
 
 ACCOUNT_ID=$(echo "${ECR_REPO_URL}" | cut -d. -f1)

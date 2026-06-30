@@ -7,11 +7,6 @@
 # Prerequisites:
 #   - AWS CLI installed in PowerShell
 #   - Docker Desktop running
-#
-# Environment variables:
-#   AWS_PROFILE  — AWS CLI profile (default: "default")
-#   AWS_REGION   — AWS region (default: "us-east-2")
-#   ECR_REPO_URL — full ECR repo URL (required)
 ###############################################################################
 
 $ErrorActionPreference = "Stop"
@@ -19,7 +14,7 @@ $ErrorActionPreference = "Stop"
 $ScriptDir = $PSScriptRoot
 $RepoRoot  = Split-Path -Parent $ScriptDir
 
-$AwsProfile = if ($env:AWS_PROFILE) { $env:AWS_PROFILE } else { "default" }
+$AwsProfile = if ($env:AWS_PROFILE) { $env:AWS_PROFILE } else { "three-moons" }
 $AwsRegion  = if ($env:AWS_REGION)  { $env:AWS_REGION }  else { "us-east-2" }
 
 # ---------------------------------------------------------------------------
@@ -28,8 +23,7 @@ $AwsRegion  = if ($env:AWS_REGION)  { $env:AWS_REGION }  else { "us-east-2" }
 
 $EcrRepoUrl = $env:ECR_REPO_URL
 if (-not $EcrRepoUrl) {
-    Write-Error "ERROR: Set ECR_REPO_URL (e.g. 123456789012.dkr.ecr.us-east-2.amazonaws.com/my-chat-app)"
-    exit 1
+    $EcrRepoUrl = "303655880964.dkr.ecr.us-east-2.amazonaws.com/3mn-chat-dev"
 }
 
 $AccountId   = ($EcrRepoUrl -split '\.')[0]

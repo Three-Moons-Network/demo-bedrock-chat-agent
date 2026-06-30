@@ -6,20 +6,14 @@
 #   ./scripts/deploy.sh
 #
 # Forces ECS to pull the latest image from ECR and roll out new tasks.
-#
-# Environment variables:
-#   AWS_PROFILE  — AWS CLI profile (default: "default")
-#   AWS_REGION   — AWS region (default: "us-east-2")
-#   ECS_CLUSTER  — ECS cluster name (required)
-#   ECS_SERVICE  — ECS service name (required)
 ###############################################################################
 
 set -euo pipefail
 
-AWS_PROFILE="${AWS_PROFILE:-default}"
+AWS_PROFILE="${AWS_PROFILE:-three-moons}"
 AWS_REGION="${AWS_REGION:-us-east-2}"
-CLUSTER="${ECS_CLUSTER:?ERROR: Set ECS_CLUSTER environment variable}"
-SERVICE="${ECS_SERVICE:?ERROR: Set ECS_SERVICE environment variable}"
+CLUSTER="3mn-chat-dev"
+SERVICE="3mn-chat-dev"
 
 echo "============================================="
 echo " Deploy — Bedrock Chat Agent"
@@ -49,4 +43,7 @@ aws ecs wait services-stable \
 echo
 echo "============================================="
 echo " Deployment complete!"
+echo " Get the ALB URL with:"
+echo "   cd ../../consulting/three-moons-infra/environments/dev"
+echo "   terraform output chat_agent_url"
 echo "============================================="

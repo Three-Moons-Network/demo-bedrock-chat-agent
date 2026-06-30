@@ -23,7 +23,7 @@ app = FastAPI(title="Bedrock Chat Agent", version="0.1.0")
 # ---------------------------------------------------------------------------
 
 AWS_REGION = os.environ.get("AWS_REGION", "us-east-2")
-MODEL_ID = os.environ.get("BEDROCK_MODEL_ID", "us.amazon.nova-pro-v1:0")
+MODEL_ID = os.environ.get("BEDROCK_MODEL_ID", "amazon.nova-pro-v1:0")
 MAX_TOKENS = int(os.environ.get("BEDROCK_MAX_TOKENS", "1024"))
 TEMPERATURE = float(os.environ.get("BEDROCK_TEMPERATURE", "0.7"))
 

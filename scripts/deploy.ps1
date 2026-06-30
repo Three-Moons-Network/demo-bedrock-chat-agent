@@ -3,25 +3,14 @@
 #
 # Usage (from the repo root in PowerShell):
 #   .\scripts\deploy.ps1
-#
-# Environment variables:
-#   AWS_PROFILE   — AWS CLI profile (default: "default")
-#   AWS_REGION    — AWS region (default: "us-east-2")
-#   ECS_CLUSTER   — ECS cluster name (required)
-#   ECS_SERVICE   — ECS service name (required)
 ###############################################################################
 
 $ErrorActionPreference = "Stop"
 
-$AwsProfile = if ($env:AWS_PROFILE) { $env:AWS_PROFILE } else { "default" }
+$AwsProfile = if ($env:AWS_PROFILE) { $env:AWS_PROFILE } else { "three-moons" }
 $AwsRegion  = if ($env:AWS_REGION)  { $env:AWS_REGION }  else { "us-east-2" }
-$Cluster    = $env:ECS_CLUSTER
-$Service    = $env:ECS_SERVICE
-
-if (-not $Cluster -or -not $Service) {
-    Write-Error "ERROR: Set ECS_CLUSTER and ECS_SERVICE environment variables."
-    exit 1
-}
+$Cluster    = "3mn-chat-dev"
+$Service    = "3mn-chat-dev"
 
 Write-Host "============================================="
 Write-Host " Deploy - Bedrock Chat Agent"
@@ -54,4 +43,13 @@ if ($LASTEXITCODE -ne 0) { throw "Service did not stabilize" }
 Write-Host ""
 Write-Host "============================================="
 Write-Host " Deployment complete!"
+Write-Host " Chat agent URL:"
+
+$AlbDns = aws elbv2 describe-load-balancers `
+    --names "3mn-chat-dev" `
+    --region $AwsRegion `
+    --profile $AwsProfile `
+    --query "LoadBalancers[0].DNSName" `
+    --output text
+Write-Host "   http://$AlbDns"
 Write-Host "============================================="
