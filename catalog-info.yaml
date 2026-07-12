@@ -1,0 +1,17 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: demo-bedrock-chat-agent
+  description: >
+    Demo Bedrock-backed chat agent (client + server) — reference
+    implementation used for the Three Moons Network chatbot-widget work.
+  annotations:
+    github.com/project-slug: Three-Moons-Network/demo-bedrock-chat-agent
+  tags:
+    - bedrock
+    - chat
+    - demo
+spec:
+  type: service
+  lifecycle: experimental
+  owner: user:linuxlsr
