@@ -5,11 +5,11 @@ Streams responses from Amazon Nova Pro via the Bedrock Runtime VPC endpoint.
 """
 
 import json
-import os
 import logging
+import os
 
 import boto3
-from fastapi import FastAPI, Request
+from fastapi import FastAPI
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 

@@ -37,38 +37,37 @@ def stream_chat(url: str, messages: list, system: str):
 
     full_text = ""
 
-    with httpx.Client(timeout=120.0, verify=False) as client:
-        with client.stream(
-            "POST",
-            f"{url}/chat",
-            json=payload,
-            headers={"Accept": "text/event-stream"},
-        ) as response:
-            response.raise_for_status()
+    with httpx.Client(timeout=120.0, verify=False) as client, client.stream(
+        "POST",
+        f"{url}/chat",
+        json=payload,
+        headers={"Accept": "text/event-stream"},
+    ) as response:
+        response.raise_for_status()
 
-            for line in response.iter_lines():
-                if not line.startswith("data: "):
-                    continue
+        for line in response.iter_lines():
+            if not line.startswith("data: "):
+                continue
 
-                data = json.loads(line[6:])
+            data = json.loads(line[6:])
 
-                if data["type"] == "text":
-                    sys.stdout.write(data["text"])
-                    sys.stdout.flush()
-                    full_text += data["text"]
+            if data["type"] == "text":
+                sys.stdout.write(data["text"])
+                sys.stdout.flush()
+                full_text += data["text"]
 
-                elif data["type"] == "stop":
-                    print()  # newline after response
+            elif data["type"] == "stop":
+                print()  # newline after response
 
-                elif data["type"] == "metadata":
-                    print(
-                        f"{DIM}[tokens: {data['input_tokens']} in / "
-                        f"{data['output_tokens']} out]{RESET}"
-                    )
+            elif data["type"] == "metadata":
+                print(
+                    f"{DIM}[tokens: {data['input_tokens']} in / "
+                    f"{data['output_tokens']} out]{RESET}"
+                )
 
-                elif data["type"] == "error":
-                    print(f"\n{BOLD}Error:{RESET} {data['message']}")
-                    return None
+            elif data["type"] == "error":
+                print(f"\n{BOLD}Error:{RESET} {data['message']}")
+                return None
 
     return full_text
 
@@ -84,7 +83,7 @@ def check_health(url: str):
         print(f"  Region: {info.get('region', 'unknown')}")
         print()
         return True
-    except Exception as e:
+    except (httpx.HTTPError, ValueError) as e:
         print(f"{BOLD}Cannot reach server at {url}:{RESET} {e}")
         return False
 
